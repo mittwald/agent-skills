@@ -49,9 +49,9 @@ repository, and never copy upstream files into it:
 
 ```bash
 UPSTREAM="${RUNNER_TEMP:-/tmp}/zerodeploy-upstream"
-git clone --quiet --depth 1 --branch "v<plugin version>" \
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v<plugin version>" \
   https://github.com/mittwald/cli-plugin-zerodeploy.git "$UPSTREAM/cli-plugin-zerodeploy"
-git clone --quiet --depth 1 --branch "v<action version>" \
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v<action version>" \
   https://github.com/mittwald/zerodeploy-action.git "$UPSTREAM/zerodeploy-action"
 ```
 

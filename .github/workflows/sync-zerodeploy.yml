@@ -33,13 +33,26 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ inputs.dry-run && github.token || secrets.MACHINE_USER_TOKEN }}
           fetch-depth: 0
 
+      # Without write access the agent can only report drift, and the run would
+      # still succeed. Fail before starting the agent instead.
+      - name: Check write access of the machine user
+        if: ${{ !inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ secrets.MACHINE_USER_TOKEN }}
+        run: |
+          push=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions.push')
+          if [ "$push" != "true" ]; then
+            echo "::error::MACHINE_USER_TOKEN has no write access to $GITHUB_REPOSITORY, so the sync could not open pull requests or issues. Grant the machine user write access, or start a dry run."
+            exit 1
+          fi
+
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
@@ -61,4 +74,6 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             PROMPT="$PROMPT This is a dry run."
           fi
-          opencode run --print-logs --thinking --auto "$PROMPT"
+          # Only warnings and errors from opencode itself; the agent's output
+          # and reasoning are printed regardless.
+          opencode run --print-logs --log-level warn --thinking --auto "$PROMPT"
