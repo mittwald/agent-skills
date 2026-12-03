@@ -467,7 +467,9 @@ Remove a row there when you decide to document the item after all.
 
 The workflow needs two repository secrets: `MITTWALD_AI_API_KEY` (mittwald AI Hosting)
 and `MACHINE_USER_TOKEN` (a token of the machine user, so the pull requests it opens
-trigger CI).
+trigger CI). All writes go through `MACHINE_USER_TOKEN`; the job's own `GITHUB_TOKEN` is
+read-only. A dry run never receives `MACHINE_USER_TOKEN` and works with the read-only
+`GITHUB_TOKEN` only, so it cannot push or open pull requests or issues.
 
 ### Deprecating Content
 

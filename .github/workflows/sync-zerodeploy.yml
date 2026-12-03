@@ -8,17 +8,22 @@ on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: "Only report drift; do not open pull requests or issues"
+        description: "Only report drift; run with read-only credentials"
         type: boolean
         default: false
   schedule:
     # Tuesdays at 06:00 UTC.
     - cron: "0 6 * * 2"
 
+# The job's GITHUB_TOKEN is read-only on every run. Pushes, pull requests and
+# issues go through MACHINE_USER_TOKEN (so that pull requests opened by this run
+# trigger CI), and a dry run never gets that token: it checks out and calls the
+# GitHub API with the read-only GITHUB_TOKEN instead, so it cannot write
+# anything, whatever the agent decides to do.
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
+  pull-requests: read
+  issues: read
 
 jobs:
   sync-zerodeploy:
@@ -27,12 +32,10 @@ jobs:
     if: ${{ github.repository == 'mittwald/agent-skills' }}
     timeout-minutes: 60
     steps:
-      # The machine user token (instead of GITHUB_TOKEN) makes the pull requests
-      # opened by this run trigger the CI workflow.
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.MACHINE_USER_TOKEN }}
+          token: ${{ inputs.dry-run && github.token || secrets.MACHINE_USER_TOKEN }}
           fetch-depth: 0
 
       - name: Setup Node
@@ -51,8 +54,8 @@ jobs:
       - name: Run zerodeploy sync
         env:
           MITTWALD_AI_API_KEY: ${{ secrets.MITTWALD_AI_API_KEY }}
-          GH_TOKEN: ${{ secrets.MACHINE_USER_TOKEN }}
-          DRY_RUN: ${{ inputs.dry-run || false }}
+          GH_TOKEN: ${{ inputs.dry-run && github.token || secrets.MACHINE_USER_TOKEN }}
+          DRY_RUN: ${{ inputs.dry-run && 'true' || 'false' }}
         run: |
           PROMPT="Run the sync-zerodeploy skill (.agents/skills/sync-zerodeploy/SKILL.md) against this repository."
           if [ "$DRY_RUN" = "true" ]; then
