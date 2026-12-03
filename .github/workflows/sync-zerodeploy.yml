@@ -1,0 +1,64 @@
+name: Sync zerodeploy skill
+
+# Compares the mittwald-zerodeploy skill against the released zerodeploy CLI
+# plugin and zerodeploy GitHub Action, using opencode with the sync-zerodeploy
+# skill (.agents/skills/sync-zerodeploy). Straightforward drift becomes a pull
+# request, judgment calls become issues.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only report drift; run with read-only credentials"
+        type: boolean
+        default: false
+  schedule:
+    # Tuesdays at 06:00 UTC.
+    - cron: "0 6 * * 2"
+
+# The job's GITHUB_TOKEN is read-only on every run. Pushes, pull requests and
+# issues go through MACHINE_USER_TOKEN (so that pull requests opened by this run
+# trigger CI), and a dry run never gets that token: it checks out and calls the
+# GitHub API with the read-only GITHUB_TOKEN instead, so it cannot write
+# anything, whatever the agent decides to do.
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  sync-zerodeploy:
+    name: Sync zerodeploy skill
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'mittwald/agent-skills' }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ inputs.dry-run && github.token || secrets.MACHINE_USER_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install opencode
+        run: npm install -g opencode-ai
+
+      - name: Configure git identity
+        run: |
+          git config user.name "mittwald-machine[bot]"
+          git config user.email "opensource@mittwald.de"
+
+      - name: Run zerodeploy sync
+        env:
+          MITTWALD_AI_API_KEY: ${{ secrets.MITTWALD_AI_API_KEY }}
+          GH_TOKEN: ${{ inputs.dry-run && github.token || secrets.MACHINE_USER_TOKEN }}
+          DRY_RUN: ${{ inputs.dry-run && 'true' || 'false' }}
+        run: |
+          PROMPT="Run the sync-zerodeploy skill (.agents/skills/sync-zerodeploy/SKILL.md) against this repository."
+          if [ "$DRY_RUN" = "true" ]; then
+            PROMPT="$PROMPT This is a dry run."
+          fi
+          opencode run --print-logs --thinking --auto "$PROMPT"

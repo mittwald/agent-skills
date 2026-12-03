@@ -449,6 +449,28 @@ When mittwald API changes:
 4. Document breaking changes in commit message
 5. Consider adding to pitfalls if it's a common trap
 
+### Keeping mittwald-zerodeploy in sync with upstream
+
+The `mittwald-zerodeploy` skill documents two components released elsewhere: the
+[`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy) and the
+[zerodeploy GitHub Action](https://github.com/mittwald/zerodeploy-action).
+`.github/workflows/sync-zerodeploy.yml` runs weekly (and on manual dispatch, optionally
+as a dry run). It starts [opencode](https://opencode.ai) on mittwald AI Hosting
+(configured in `opencode.json`) with the repo-internal skill
+`.agents/skills/sync-zerodeploy/SKILL.md`. The agent compares the skill with the
+latest released upstream versions, opens a pull request for straightforward drift and
+an issue for anything that needs a decision.
+
+Upstream capabilities that were deliberately left undocumented are recorded in
+`.agents/skills/sync-zerodeploy/known-drift.md`, so later runs don't report them again.
+Remove a row there when you decide to document the item after all.
+
+The workflow needs two repository secrets: `MITTWALD_AI_API_KEY` (mittwald AI Hosting)
+and `MACHINE_USER_TOKEN` (a token of the machine user, so the pull requests it opens
+trigger CI). All writes go through `MACHINE_USER_TOKEN`; the job's own `GITHUB_TOKEN` is
+read-only. A dry run never receives `MACHINE_USER_TOKEN` and works with the read-only
+`GITHUB_TOKEN` only, so it cannot push or open pull requests or issues.
+
 ### Deprecating Content
 
 When removing old playbooks or references:
