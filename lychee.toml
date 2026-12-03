@@ -27,6 +27,9 @@ exclude = [
   "^https://studio\\.mittwald\\.de",
   # API endpoints that require a Bearer token (return 401 anonymously).
   "^https://api\\.mittwald\\.de",
+  # npmjs.com answers anonymous CI runners with 403 (bot protection), even for
+  # package pages that exist.
+  "^https://www\\.npmjs\\.com",
   # Example/placeholder hosts used in playbooks.
   "example\\.com",
 ]
