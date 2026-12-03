@@ -122,7 +122,7 @@ This repository contains two skills for working with mittwald mStudio:
 **Key playbooks**:
 
 - `playbooks/01-provision-target.md` - Verify mStudio setup
-- `playbooks/02-cli-deploy-local.md` - Test with `mw zerodeploy run` (`zerodeploy` CLI plugin, CLI 1.31+)
+- `playbooks/02-cli-deploy-local.md` - Test with `mw zerodeploy run` (`zerodeploy` CLI plugin, CLI 1.31.1+)
 - `playbooks/03-setup-github-action.md` - Automated CI/CD
 - `playbooks/04-troubleshoot-deployment.md` - Debug failures
 - `playbooks/05-verify.md` - Post-deployment checks
