@@ -156,7 +156,8 @@ re-reported every run.
 - Commit new rows in one documentation-only branch and pull request at the end of
   the run (branch `sync-zerodeploy/known-drift-YYYY-MM-DD`, commit
   `chore(sync-zerodeploy): record accepted zerodeploy drift`), separate from the
-  fix pull requests. If no rows were added, skip this.
+  fix pull requests, with a body formatted as described in §8.1. If no rows were
+  added, skip this.
 
 ## 6. Decide: fix directly, or open an issue
 
@@ -198,7 +199,7 @@ time than a well-written issue.
 6. Push and open the pull request with `gh pr create` against `master`. The body
    names the released upstream version and links the upstream commits or tag,
    lists each corrected claim (old → new), and states which quality gates ran.
-   Do not add a test plan section.
+   Do not add a test plan section. Format the body as described in §8.1.
 
 ## 8. Filing an issue
 
@@ -212,6 +213,18 @@ Open one issue per topic with `gh issue create`, titled
 - A concrete suggestion, framed as a suggestion.
 
 Search open issues first and do not open duplicates.
+
+### 8.1 Formatting pull request and issue bodies
+
+GitHub renders every line break in a pull request or issue body as a visible
+break. Unlike the Markdown files in this repository, **do not wrap lines** in
+these bodies:
+
+- Write each paragraph and each list item on a single line, however long.
+- Use line breaks only between blocks: paragraphs, list items, headings,
+  tables and code blocks.
+- Write the body to a file and pass it with `--body-file`, so the shell does not
+  alter it.
 
 ## 9. Reporting
 
