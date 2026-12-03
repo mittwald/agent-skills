@@ -74,6 +74,4 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             PROMPT="$PROMPT This is a dry run."
           fi
-          # Only warnings and errors from opencode itself; the agent's output
-          # and reasoning are printed regardless.
-          opencode run --print-logs --log-level warn --thinking --auto "$PROMPT"
+          opencode run --thinking --auto "$PROMPT"
