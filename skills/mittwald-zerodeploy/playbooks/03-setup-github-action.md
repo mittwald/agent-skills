@@ -72,10 +72,12 @@ jobs:
         with:
           mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
           mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
+          service-name: my-app  # The same name the local CLI test used
 ```
 
 **Notes**:
 
+- Set `service-name` to the name from the local CLI test (`02-cli-deploy-local.md`, Step 3). Without it, the action derives the name from the repository name, and if the two differ, the workflow creates a second deployment next to the one you tested locally
 - The `.env` file step is **optional** - only needed if your app requires runtime secrets
 - The action automatically looks for `.env` in `$GITHUB_WORKSPACE/.env`
 - Since v2 the action also accepts an `env` input as an alternative to the `.env` step: one `KEY=VALUE` or bare `KEY` per line, where a bare `KEY` takes the value from the environment of the calling step (see `references/secrets-management.md`)
