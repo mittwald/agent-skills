@@ -11,7 +11,7 @@ Before deploying, confirm the user has:
 - Active mittwald mStudio account
 - At least one project in mStudio
 - API token generated from mStudio
-- mittwald CLI 1.31 or newer installed locally, with the `zerodeploy` plugin
+- mittwald CLI 1.31.1 or newer installed locally, with the `zerodeploy` plugin
 
 ---
 
@@ -23,7 +23,7 @@ Check if the mittwald CLI is installed:
 mw --version
 ```
 
-**Expected output**: Version string (e.g., `@mittwald/cli/1.31.0 darwin-arm64 node-v22.12.0`). The `zerodeploy` plugin requires **version 1.31 or newer**.
+**Expected output**: Version string (e.g., `@mittwald/cli/1.31.1 darwin-arm64 node-v22.12.0`). The `zerodeploy` plugin requires **version 1.31.1 or newer**; 1.31.0 cannot resolve `mw plugins install zerodeploy`.
 
 **If not installed**: Direct user to install via:
 
@@ -33,7 +33,7 @@ npm install -g @mittwald/cli
 brew install mittwald/cli/mw
 ```
 
-**If older than 1.31**: update with `mw update`, or `brew upgrade mw` / `npm install -g @mittwald/cli@latest` depending on how the CLI was installed.
+**If older than 1.31.1**: update with `mw update`, or `brew upgrade mw` / `npm install -g @mittwald/cli@latest` depending on how the CLI was installed.
 
 ### Install the zerodeploy plugin
 
@@ -162,7 +162,7 @@ ls -la
 
 Before proceeding to deployment, confirm:
 
-- ✅ CLI 1.31 or newer installed and accessible
+- ✅ CLI 1.31.1 or newer installed and accessible
 - ✅ `zerodeploy` plugin installed
 - ✅ Docker and Railpack installed
 - ✅ API token configured and valid
@@ -193,7 +193,7 @@ Before proceeding to deployment, confirm:
 ### Issue: `mw zerodeploy run` is reported as an unknown command
 
 **Cause**: The `zerodeploy` plugin is not installed  
-**Solution**: Check the CLI version (1.31 or newer), then run `mw plugins install zerodeploy`
+**Solution**: Check the CLI version (1.31.1 or newer), then run `mw plugins install zerodeploy`
 
 ---
 

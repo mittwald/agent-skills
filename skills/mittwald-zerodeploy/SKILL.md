@@ -38,7 +38,7 @@ Trigger this skill when the user wants to:
 **Goal**: Validate the deployment locally before setting up automation.
 
 1. **Load** `playbooks/01-provision-target.md`
-   - Check CLI (1.31 or newer), the `zerodeploy` CLI plugin, Docker and Railpack are installed and authenticated
+   - Check CLI (1.31.1 or newer), the `zerodeploy` CLI plugin, Docker and Railpack are installed and authenticated
    - **Have the user confirm the target project** (use context project / pick another / create new)
    - Check an existing project for colliding services and hostnames
 
