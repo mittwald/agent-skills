@@ -128,20 +128,20 @@ php -S 0.0.0.0:${PORT:-8000}
 
 ---
 
-## The CLI Sets `PORT=80` by Default
+## How `mw zerodeploy run` Sets `PORT`
 
-`mw experimental deploy` (CLI 1.25.0, via `@mittwald/container-deploy`) configures the service like this:
+`mw zerodeploy run` (via `@mittwald/container-deploy`) configures the service like this:
 
 | Setting | Value |
 |---|---|
-| Container env `PORT` | `--env PORT` if given, **else always `80`** (overrides `ENV PORT` in the Dockerfile) |
 | Ingress target port | `--env PORT` if given, else the first `EXPOSE` port, else `80` |
+| Container env `PORT` | `--env PORT` if given, else the ingress target port (overrides `ENV PORT` in the Dockerfile) |
 
-For Railpack builds (no Dockerfile, no `EXPOSE`) both sides end up at 80, which works for apps that read `PORT`.
+For Railpack builds (no Dockerfile, no `EXPOSE`) both sides end up at 80; for a Dockerfile with `EXPOSE 3000` both end up at 3000. Apps that read `PORT` therefore always listen where the ingress points.
 
-For a Dockerfile with `EXPOSE 3000` and `ENV PORT=3000`, a deploy **without** `--env PORT=3000` makes the app listen on 80 while the ingress targets 3000 → 502, even though the deploy reports success.
+**Rule**: pass `--env PORT=<port>` only if the app ignores `PORT` and listens on a hardcoded port; that sets both the ingress target and `PORT` to it.
 
-**Rule**: if the Dockerfile exposes a port other than 80, always deploy with `--env PORT=<exposed port>`.
+**Legacy**: the former `mw experimental deploy` command (e.g. in CLI 1.25.0) always set `PORT=80` instead. For a Dockerfile with `EXPOSE 3000` and `ENV PORT=3000`, that made the app listen on 80 while the ingress targeted 3000 → 502. Redeploying such a service with `mw zerodeploy run` and the same names fixes it.
 
 ---
 
@@ -206,7 +206,7 @@ Quit the server with CONTROL-C.
 
 ### Solution 1: Reconfigure Ingress in mStudio
 
-**When to use**: Port is hardcoded or difficult to change in app code. If the app reads `PORT` (log shows 80 because of the CLI default), use Solution 2 instead.
+**When to use**: Port is hardcoded or difficult to change in app code. If the app reads `PORT` (log shows 80 because of the `PORT=80` default of the former `mw experimental deploy`), use Solution 2 instead.
 
 **Steps**:
 
@@ -228,12 +228,12 @@ Quit the server with CONTROL-C.
 
 ### Solution 2: Pass PORT Environment Variable
 
-**When to use**: App respects `PORT` env var (recommended pattern). Required for Dockerfiles that expose a port other than 80.
+**When to use**: App respects `PORT` env var (recommended pattern), or listens on a hardcoded port: `--env PORT` also sets the ingress target port.
 
 **CLI deployment**:
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --project-id p-xxxxxx \
   --uri-prefix my-app --service-name my-app --image-name my-app \
   --env PORT=8080
@@ -419,7 +419,7 @@ This is an advanced use case. If your project requires complex port mappings, co
 
 **Fix**:
 
-- Log shows 80, virtualhost shows the `EXPOSE` port → CLI `PORT=80` default; redeploy with `--env PORT=<exposed port>`
+- Log shows 80, virtualhost shows the `EXPOSE` port → `PORT=80` default of the former `mw experimental deploy`; redeploy with `mw zerodeploy run` (optionally `--env PORT=<exposed port>`)
 - Log shows another port than the virtualhost → reconfigure ingress to match actual port
 - Ports match → not a port issue; see the 502 triage in `04-troubleshoot-deployment.md`
 

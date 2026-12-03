@@ -1,6 +1,6 @@
 # Playbook: CLI Deploy (Local)
 
-**Goal**: Deploy the application from the user's local machine using `mw experimental deploy` to validate the build before setting up automation.
+**Goal**: Deploy the application from the user's local machine using `mw zerodeploy run` (from the `zerodeploy` CLI plugin, see `01-provision-target.md`) to validate the build before setting up automation.
 
 **Prerequisite**: The target project was explicitly confirmed by the user in `01-provision-target.md`. Do not continue without that confirmation.
 
@@ -36,7 +36,7 @@ ls -la Dockerfile docker-compose.yml
 **If a Dockerfile exists**:
 
 - It is used as-is and Railpack is skipped
-- Note the `EXPOSE` port(s) and the port the app listens on (e.g. `ENV PORT=3000`). If the exposed port is not `80`, you **must** pass `--env PORT=<exposed port>` (see [Port handling](#port-handling))
+- Note the first `EXPOSE` port and the port the app listens on. The ingress targets the first `EXPOSE` port, and `PORT` is set to it in the container. Only if the app ignores `PORT` and listens on a fixed, different port, pass `--env PORT=<listen port>` (see [Port handling](#port-handling))
 - Don't delete a Dockerfile up front. Only consider deleting it if the **build** fails because of it (see `references/pitfalls.md`)
 
 ### 3. Choose names (don't rely on the defaults)
@@ -50,7 +50,7 @@ List what runs in the target project (you may already have this from `01-provisi
 - `mittwald_container_list` / `mw container list --project-id <id>`: service names and their images
 - `mittwald_domain_virtualhost_list` / `mw domain virtualhost list --project-id <id>`: hostnames and the container each one targets
 
-A service belongs to this app if, for example, its name or image name matches the app's name (see 3b), or a hostname named after the app targets it. Earlier deploys may also have used the CLI defaults (`app-<project-id>`, `app-image`, `webapp`).
+A service belongs to this app if, for example, its name or image name matches the app's name (see 3b), or a hostname named after the app targets it. Earlier deploys may also have used the defaults of the plugin (the directory name, see 3b) or of the former `mw experimental deploy` command in older CLI versions (`app-<project-id>`, `app-image`, `webapp`).
 
 **If you find a previous deployment of this app**, reuse its values, even if they don't match the naming scheme below:
 
@@ -73,11 +73,11 @@ Derive **one** name from the application and use it for all three naming flags:
 - Source, in this order: `name` in `package.json` / `pyproject.toml` / `composer.json`, the Go module's last path segment, else the directory name
 - Normalize: lowercase, only `a-z`, `0-9` and `-` (e.g. `@acme/Works_On_My_Machine` → `works-on-my-machine`)
 
-| Flag | CLI default | Risk of the default |
+| Flag | Plugin default | Risk of the default |
 |---|---|---|
-| `--uri-prefix` | `webapp` | If `webapp.<short-id>.project.space` already exists in the project, the CLI prints `Reusing existing domain…` and **points that hostname at your container** |
-| `--service-name` | `app-<project-id>` | Every unnamed deploy into the project replaces the same service |
-| `--image-name` | `app-image` | Every unnamed deploy overwrites the same image tag in the project registry |
+| `--service-name` | Current directory name (lowercased, other characters replaced by `-`) | A generic directory name (`app`, `frontend`, `src`) replaces an existing service of that name; a checkout in a differently named directory creates a second deployment |
+| `--uri-prefix` | The service name | If `<service-name>.<short-id>.project.space` already exists in the project, the plugin prints `Pointed existing domain … to the service` and **points that hostname at your container** |
+| `--image-name` | The service name | Overwrites any image of that name in the project registry |
 
 Make sure the derived name isn't already used by a different workload in the project (service name or hostname, from the lists in 3a).
 
@@ -88,28 +88,30 @@ Make sure the derived name isn't already used by a different workload in the pro
 ### Command
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --project-id p-xxxxxx \
   --uri-prefix my-app \
   --service-name my-app \
   --image-name my-app
 ```
 
-Add `--env PORT=<port>` when the Dockerfile exposes a port other than `80` (see next section).
+Add `--env PORT=<port>` only when the app listens on a fixed port that differs from the Dockerfile's first `EXPOSE` port, or from `80` for Railpack builds (see next section).
 
 ### Port handling
 
-`mw experimental deploy` (CLI 1.25.0) decides the ports like this:
+`mw zerodeploy run` decides the ports like this:
 
-- **Ingress target port**: `--env PORT` if given, else the first `EXPOSE` port of the Dockerfile, else `80` (always `80` for Railpack builds)
-- **Container environment**: the CLI **always sets `PORT=80`** unless you pass `--env PORT=...`. This overrides an `ENV PORT=...` in the Dockerfile
+- **Ingress target port**: `--env PORT` if given, else the first `EXPOSE` port of the Dockerfile, else `80` (always `80` for Railpack builds without `--env PORT`)
+- **Container environment**: `PORT` is set to that same port unless you pass `--env PORT=...`. This overrides an `ENV PORT=...` in the Dockerfile
 
-So a Dockerfile with `ENV PORT=3000` + `EXPOSE 3000` deployed without `--env PORT=3000` ends up with the app listening on 80 while the ingress targets 3000 → **502**. Always pass `--env PORT=<exposed port>` for such Dockerfiles. Details: `references/port-configuration.md`.
+So an app that reads `PORT` always listens where the ingress points. A mismatch (→ **502**) only happens when the app ignores `PORT` and listens on a hardcoded port; pass `--env PORT=<that port>` then. Details: `references/port-configuration.md`.
+
+The former `mw experimental deploy` command (e.g. in CLI 1.25.0) always set `PORT=80` instead. Existing deployments made with it may still show that mismatch; redeploying with `mw zerodeploy run` and the same names fixes it.
 
 ### Running the command
 
 - **Don't pipe the output** through `tail`, `head` or `grep`. The user then sees nothing until the command exits and will assume it hangs
-- **Don't add `--wait`**. `mw experimental deploy` accepts the flag but ignores it; the command always waits until the service runs and the domain is ready (timeout: `--wait-timeout`, default 600s)
+- **Don't add `--wait`**. `mw zerodeploy run` accepts the flag but ignores it; the command always waits until the service runs and the domain is ready (timeout: `--wait-timeout`, default 600s)
 - **Tell the user what to expect**: build and push of a small app take seconds. The first deploy to a **new hostname** also waits for the TLS certificate, which is usually the longest step. Redeploys to an existing hostname skip that wait
 
 ### Expected output (interactive terminal)
@@ -118,9 +120,10 @@ So a Dockerfile with `ENV PORT=3000` + `EXPOSE 3000` deployed without `--env POR
   ✅ Pushing docker image .... done
   💡 Pushed image registry.p-kpbj8e.project.space/my-app:latest to registry
   ✅ Deploying .... done
+  💡 Created stack "my-app"
   💡 Service my-app is now running
-Creating new domain for hostname "my-app.p-kpbj8e.project.space"
   ✅ Setting up domain .... done
+  💡 Created domain my-app.p-kpbj8e.project.space
 
   ┌──────────────────────────────────────────────────────────────────────────────┐
   │  SUCCESS                                                                     │
@@ -143,7 +146,7 @@ Summary: [Complex content]
 
 `[Complex content]` is a rendering bug of the CLI's plain-text renderer, not an error. Exit code `0` plus `Completed: Process completed successfully` means success.
 
-If you see `Reusing existing domain for hostname …` on a **first** deploy, the hostname already existed in the project and now points at the new container. Stop and tell the user.
+If you see `Pointed existing domain … to the service` on a **first** deploy, the hostname already existed in the project and now points at the new container. Stop and tell the user.
 
 ### Poll the app
 
@@ -175,7 +178,7 @@ done
 For a few variables:
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --project-id p-xxxxxx \
   --uri-prefix my-app --service-name my-app --image-name my-app \
   --env APP_ENV=production \
@@ -198,7 +201,7 @@ APP_SECRET=secret-value
 Then deploy:
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --project-id p-xxxxxx \
   --uri-prefix my-app --service-name my-app --image-name my-app \
   --env-file .env
@@ -212,8 +215,8 @@ mw experimental deploy \
 
 Run the same command again with the **same** `--service-name`, `--image-name` and `--uri-prefix`. In a new session, recover them from the project as described in Step 3a:
 
-- The existing service is updated with the new image and environment and then recreated. It keeps its ID; no second service is left behind
-- The existing domain is retargeted to the service (`Reusing existing domain…` is expected here)
+- The existing service is updated with the new image and environment (in the stack it is in) and then recreated. It keeps its ID; no second service is left behind
+- The existing domain is retargeted to the service (`Pointed existing domain … to the service` is expected here)
 
 A different `--service-name` creates an additional service next to the old one.
 
@@ -256,7 +259,7 @@ A different `--service-name` creates an additional service next to the old one.
 ### Deploy succeeds, URL returns 502
 
 - The build worked, so don't touch the Dockerfile
-- Possible causes include a port mismatch (e.g. the `PORT=80` override described above), a crashed or crash-looping app, an app listening on `localhost`, or a hostname pointing at the wrong container
+- Possible causes include a port mismatch (e.g. an app listening on a hardcoded port, or the `PORT=80` override of an old `mw experimental deploy` deployment described above), a crashed or crash-looping app, an app listening on `localhost`, or a hostname pointing at the wrong container
 - Triage with container status, logs and the virtualhost list as described in `04-troubleshoot-deployment.md`
 
 ---

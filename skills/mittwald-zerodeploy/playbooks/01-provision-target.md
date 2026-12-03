@@ -11,7 +11,7 @@ Before deploying, confirm the user has:
 - Active mittwald mStudio account
 - At least one project in mStudio
 - API token generated from mStudio
-- mittwald CLI installed locally
+- mittwald CLI 1.31 or newer installed locally, with the `zerodeploy` plugin
 
 ---
 
@@ -23,7 +23,7 @@ Check if the mittwald CLI is installed:
 mw --version
 ```
 
-**Expected output**: Version string (e.g., `@mittwald/cli/1.25.0 darwin-arm64 node-v20.19.3`)
+**Expected output**: Version string (e.g., `@mittwald/cli/1.31.0 darwin-arm64 node-v22.12.0`). The `zerodeploy` plugin requires **version 1.31 or newer**.
 
 **If not installed**: Direct user to install via:
 
@@ -33,7 +33,27 @@ npm install -g @mittwald/cli
 brew install mittwald/cli/mw
 ```
 
-`mw experimental deploy` also requires **Docker** and **Railpack** in the `PATH`, even when the project has its own Dockerfile. The first deploy step ("Checking dev tools") fails if either is missing:
+**If older than 1.31**: update with `mw update`, or `brew upgrade mw` / `npm install -g @mittwald/cli@latest` depending on how the CLI was installed.
+
+### Install the zerodeploy plugin
+
+Deployments run through the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), which replaces the former `mw experimental deploy` command. Check whether it is installed:
+
+```bash
+mw plugins
+```
+
+**If `zerodeploy` is not listed**, install it:
+
+```bash
+mw plugins install zerodeploy
+```
+
+`mw update` updates the plugin together with the CLI. With a Homebrew-installed CLI, `brew upgrade mw` does **not** update plugins; use `mw plugins update` instead.
+
+### Check Docker and Railpack
+
+`mw zerodeploy run` also requires **Docker** and **Railpack** in the `PATH`, even when the project has its own Dockerfile. The first deploy step ("Checking dev tools") fails if either is missing:
 
 ```bash
 docker --version
@@ -67,7 +87,7 @@ mw login status
 
 **Never deploy without an explicit confirmation of the target project.** This applies even when the user says "just do it" / "mach einfach". That instruction lets you skip other questions, but never this one.
 
-**Why**: The project stored in the CLI context may be stale or shared with other workloads. A deploy there can overwrite an existing service (the default service name is `app-<project-id>`) or take over an existing hostname (the default `webapp.<short-id>.project.space` is reused if it exists).
+**Why**: The project stored in the CLI context may be stale or shared with other workloads. A deploy there can overwrite an existing service or take over an existing hostname (by default, both are named after the current directory, and an existing `<name>.<short-id>.project.space` hostname is reused).
 
 ### 3a. Show the current context project
 
@@ -142,7 +162,8 @@ ls -la
 
 Before proceeding to deployment, confirm:
 
-- ✅ CLI installed and accessible
+- ✅ CLI 1.31 or newer installed and accessible
+- ✅ `zerodeploy` plugin installed
 - ✅ Docker and Railpack installed
 - ✅ API token configured and valid
 - ✅ Target project **explicitly confirmed by the user** (name + short ID)
@@ -168,6 +189,11 @@ Before proceeding to deployment, confirm:
 
 **Cause**: CLI not in PATH or not installed  
 **Solution**: Reinstall CLI or check PATH configuration
+
+### Issue: `mw zerodeploy run` is reported as an unknown command
+
+**Cause**: The `zerodeploy` plugin is not installed  
+**Solution**: Check the CLI version (1.31 or newer), then run `mw plugins install zerodeploy`
 
 ---
 

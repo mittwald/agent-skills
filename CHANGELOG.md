@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- mittwald-zerodeploy: deploy with `mw zerodeploy run` from the
+  [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), which supersedes
+  `mw experimental deploy` and requires CLI 1.31 or newer. The playbooks now cover installing the
+  plugin and reflect its behavior: default names derived from the directory name, `PORT` set to
+  the ingress port instead of a fixed `80`, and one stack per service.
 - Repository now houses multiple skills instead of single skill
 - Installation instructions updated to reflect consolidated structure
 - Both skills maintained in single repository for easier maintenance
