@@ -54,41 +54,8 @@ jobs:
           GH_TOKEN: ${{ secrets.MACHINE_USER_TOKEN }}
           DRY_RUN: ${{ inputs.dry-run || false }}
         run: |
-          PROMPT=$(cat <<'PROMPT_EOF'
-          Run the sync-zerodeploy skill (.agents/skills/sync-zerodeploy/SKILL.md)
-          against this repository.
-
-          Compare everything this repository says about `mw zerodeploy run`
-          and `mittwald/zerodeploy-action` with the latest released versions
-          of mittwald/cli-plugin-zerodeploy and mittwald/zerodeploy-action,
-          following the skill's instructions for which upstream files are the
-          source of truth and how to judge whether a difference is worth
-          acting on.
-
-          - Where the skill judges the drift straightforward to fix, fix it on
-            a branch per upstream component, run the three quality gates from
-            AGENTS.md, commit with a conventional commit, push, and open a pull
-            request against master with `gh pr create`.
-          - Where the skill judges the drift needs a human decision, open an
-            issue with `gh issue create`, after checking that no open issue or
-            pull request covers it already.
-          - Record newly accepted drift in the skill's known-drift inventory, in
-            one separate documentation-only pull request at the end of the run.
-
-          This is a non-interactive, unattended run: never stop to ask a
-          clarifying question. If something is genuinely ambiguous, leave it
-          unchanged and either fold it into an issue or note it in your final
-          summary.
-
-          If nothing drifted, don't create any branches, commits, pull
-          requests or issues: just say so.
-          PROMPT_EOF
-          )
+          PROMPT="Run the sync-zerodeploy skill (.agents/skills/sync-zerodeploy/SKILL.md) against this repository."
           if [ "$DRY_RUN" = "true" ]; then
-            PROMPT="$PROMPT
-
-          DRY RUN: do not push, and do not open pull requests or issues. Make
-          no commits. Report the drift you found and what you would have done
-          about each item."
+            PROMPT="$PROMPT This is a dry run."
           fi
           opencode run --print-logs --thinking --auto "$PROMPT"
