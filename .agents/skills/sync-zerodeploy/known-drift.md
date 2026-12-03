@@ -7,3 +7,10 @@ is maintained.
 
 | Component | Flag, input or behavior | Reason | Date |
 |---|---|---|---|
+| action | `repo-subpath` input | The skill treats monorepos as an escalation case (pitfalls #3, `when-to-escalate.md`); documenting subpath deploys would contradict that stance | 2026-12-03 |
+| action | `node-version`, `mittwald-cli-version`, `zerodeploy-plugin-version` inputs | v2.2.0 docs: "typically only used for development and testing purposes"; nothing the skill's agent needs to act on | 2026-12-03 |
+| action | `service-name` and `url` outputs | The skill derives the service name from its naming rules and reads the URL from the deploy flags or job log; using the outputs does not change the flow | 2026-12-03 |
+| plugin | `--build-only` flag | The skill's flow always deploys a service after building; build-only is not a step the agent performs | 2026-12-03 |
+| plugin | `--quiet` flag | Output parsing is covered via exit code plus "Completed: Process completed successfully"; the flag is not part of the recommended flow | 2026-12-03 |
+| plugin | `--token` flag | Authentication uses `mw login token`; the flag's own help warns that tokens passed this way may end up in shell history | 2026-12-03 |
+| plugin | 63-character service-name truncation; reserved service name `project-registry` | Edge cases; the command's runtime error messages are self-explanatory | 2026-12-03 |
