@@ -42,6 +42,7 @@ Before using either skill:
 - ✅ Active mittwald mStudio account
 - ✅ API token with **`api_write`** role from <https://studio.mittwald.de/app/profile/api-tokens>
 - ✅ mittwald CLI installed ([install guide](https://developer.mittwald.de/docs/v2/cli/))
+- ✅ For **mittwald-zerodeploy**: CLI 1.31 or newer with the [`zerodeploy` plugin](https://github.com/mittwald/cli-plugin-zerodeploy) (`mw plugins install zerodeploy`), plus Docker and Railpack
 
 ### 2. Install the skills
 
@@ -256,7 +257,7 @@ agent-skills/
 **AI Assistant** (using mittwald-zerodeploy):
 
 1. Verifies mStudio setup
-2. Tests deployment locally with `mw experimental deploy`
+2. Tests deployment locally with `mw zerodeploy run`
 3. Sets up GitHub Actions workflow
 4. Guides through secrets configuration
 5. Verifies deployment

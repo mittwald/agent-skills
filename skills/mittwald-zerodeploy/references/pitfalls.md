@@ -60,7 +60,7 @@ git push
 Then retry deployment:
 
 ```bash
-mw experimental deploy --project-id p-xxxxxx --uri-prefix my-app --service-name my-app --image-name my-app
+mw zerodeploy run --project-id p-xxxxxx --uri-prefix my-app --service-name my-app --image-name my-app
 ```
 
 ### Why This Works
@@ -101,15 +101,13 @@ In these cases, you're outside the "zerodeploy" use case and should use `deploy-
 
 **The result**: Deployment succeeds, container runs, but the app is not accessible (502 Bad Gateway).
 
-### Special Case: `PORT=80` Injected by the CLI
+### Special Case: `PORT=80` Injected by the Former `mw experimental deploy`
 
-`mw experimental deploy` (CLI 1.25.0) **always sets `PORT=80`** in the container environment unless you pass `--env PORT=...`. This overrides `ENV PORT=...` from a Dockerfile. The ingress, however, targets the Dockerfile's first `EXPOSE` port.
+`mw zerodeploy run` sets `PORT` in the container to the port the ingress targets (`--env PORT` if given, else the Dockerfile's first `EXPOSE` port, else 80). The former `mw experimental deploy` command (e.g. in CLI 1.25.0) instead **always set `PORT=80`** unless you passed `--env PORT=...`, overriding `ENV PORT=...` from a Dockerfile while the ingress targeted the first `EXPOSE` port.
 
-Example from a real session: Dockerfile with `ENV PORT=3000` and `EXPOSE 3000`. The CLI reported success, the container log said `listening on http://0.0.0.0:80`, the virtualhost targeted `3000/tcp` → 502.
+Example from a real session with the old command: Dockerfile with `ENV PORT=3000` and `EXPOSE 3000`. The CLI reported success, the container log said `listening on http://0.0.0.0:80`, the virtualhost targeted `3000/tcp` → 502.
 
-**Fix**: redeploy with `--env PORT=<exposed port>` (here `--env PORT=3000`). The Dockerfile is fine; don't delete it.
-
-**Prevention**: whenever a Dockerfile exposes a port other than 80, pass `--env PORT=<that port>` on the first deploy.
+**Fix**: redeploy with `mw zerodeploy run` and the same names (optionally with `--env PORT=<exposed port>`, here `--env PORT=3000`). The Dockerfile is fine; don't delete it.
 
 ### Detection
 

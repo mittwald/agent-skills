@@ -4,7 +4,7 @@
 
 **Prerequisites**:
 
-- ✅ Local deployment via `mw experimental deploy` works
+- ✅ Local deployment via `mw zerodeploy run` works
 - ✅ User has GitHub repository for the project
 - ✅ User has API token from mStudio
 

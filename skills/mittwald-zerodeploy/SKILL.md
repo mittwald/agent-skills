@@ -38,14 +38,14 @@ Trigger this skill when the user wants to:
 **Goal**: Validate the deployment locally before setting up automation.
 
 1. **Load** `playbooks/01-provision-target.md`
-   - Check CLI, Docker and Railpack are installed and authenticated
+   - Check CLI (1.31 or newer), the `zerodeploy` CLI plugin, Docker and Railpack are installed and authenticated
    - **Have the user confirm the target project** (use context project / pick another / create new)
    - Check an existing project for colliding services and hostnames
 
 2. **Load** `playbooks/02-cli-deploy-local.md`
    - Reuse `--uri-prefix`, `--service-name`, `--image-name` of an existing deployment of this app, else derive them from the app name
-   - Run `mw experimental deploy` from project root (no `--wait`, no output piping)
-   - Pass `--env PORT=<port>` when a Dockerfile exposes a port other than 80
+   - Run `mw zerodeploy run` from project root (no `--wait`, no output piping)
+   - Pass `--env PORT=<port>` only when the app listens on a fixed port other than the Dockerfile's first `EXPOSE` port (80 for Railpack builds)
    - Poll the URL with `curl` until the app answers
 
 3. **Load** `playbooks/05-verify.md`
@@ -119,8 +119,8 @@ Trigger this skill when the user wants to:
 ### Workflow Progression
 
 - ✅ **Always confirm the target project** with the user (name + short ID), even on "just do it": the context project may be stale or shared
-- ✅ **Always test locally first** with `mw experimental deploy`
-- ❌ **Never rely on default names** (`webapp`, `app-<project-id>`, `app-image`): they collide with and take over existing services and hostnames
+- ✅ **Always test locally first** with `mw zerodeploy run`
+- ❌ **Never rely on default names** (derived from the current directory name): a generic directory name (`app`, `frontend`) collides with and takes over existing services and hostnames, and a checkout in a differently named directory creates a second deployment
 - ✅ **On redeploys, reuse the names already in use** for this app in the project; new names create a second deployment next to the old one
 - ✅ **Only automate when stable** - don't set up GitHub Actions until CLI works
 - ❌ **Never mix** CLI and GitHub Actions in the same project phase
@@ -143,11 +143,12 @@ Trigger this skill when the user wants to:
 
 ### Deployment Mechanics
 
-- `mw experimental deploy` auto-detects Dockerfile **OR** uses Railpack
-- `mittwald/zerodeploy-action` wraps the CLI for GitHub Actions (same behavior)
+- `mw zerodeploy run` (from the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), replacing the former `mw experimental deploy`) auto-detects Dockerfile **OR** uses Railpack
+- `mittwald/zerodeploy-action` runs the same deployment logic in GitHub Actions
 - Ingress is **automatically configured**; an existing hostname with the same `--uri-prefix` is reused and retargeted
+- Each service is deployed into a stack of its own, named after `--service-name`; the project registry runs in a separate stack
 - Environment variables: `--env KEY=VALUE` or `--env-file path/to/.env`
-- The CLI sets `PORT=80` in the container unless `--env PORT=...` is passed; the ingress targets the first `EXPOSE` port
+- The ingress targets `--env PORT` if given, else the first `EXPOSE` port, else 80; the container's `PORT` variable is set to the same port
 - The command always waits for the service and TLS (`--wait` is ignored; `--wait-timeout` defaults to 600s)
 
 ### Railpack Behavior
@@ -171,7 +172,7 @@ Trigger this skill when the user wants to:
 ### Official Documentation
 
 - **GitHub Actions Guide**: https://developer.mittwald.de/docs/v2/guides/deployment/container-actions/
-- **CLI Reference**: https://developer.mittwald.de/docs/v2/cli/reference/experimental/
+- **zerodeploy CLI plugin**: https://github.com/mittwald/cli-plugin-zerodeploy
 - **Railpack Getting Started**: https://railpack.com/getting-started
 
 ### Skill Components

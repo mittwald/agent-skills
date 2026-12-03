@@ -69,7 +69,7 @@ SMTP_PASSWORD=email-password
 **Deploy with env file**:
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --env-file .env \
   --project-id p-xxxxxx
 ```
@@ -79,7 +79,7 @@ mw experimental deploy \
 **Deploy with inline env vars**:
 
 ```bash
-mw experimental deploy \
+mw zerodeploy run \
   --env APP_ENV=production \
   --env API_KEY=sk-1234567890abcdef \
   --project-id p-xxxxxx
@@ -100,11 +100,13 @@ For sensitive secrets, prefer `--env-file`.
 export DATABASE_URL=$(op read "op://vault/db-credentials/url")
 export API_KEY=$(op read "op://vault/api-keys/production")
 
-mw experimental deploy \
-  --env DATABASE_URL="$DATABASE_URL" \
-  --env API_KEY="$API_KEY" \
+mw zerodeploy run \
+  --env DATABASE_URL \
+  --env API_KEY \
   --project-id p-xxxxxx
 ```
+
+`--env KEY` without a value takes the value from your exported environment, so the secrets don't show up in shell history or process lists.
 
 ---
 

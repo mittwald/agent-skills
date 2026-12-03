@@ -83,7 +83,7 @@ rm docker-compose.yml  # If exists
 Then retry deployment:
 
 ```bash
-mw experimental deploy --project-id p-xxxxxx --uri-prefix my-app --service-name my-app --image-name my-app
+mw zerodeploy run --project-id p-xxxxxx --uri-prefix my-app --service-name my-app --image-name my-app
 ```
 
 ### Why this works
@@ -104,7 +104,7 @@ mw experimental deploy --project-id p-xxxxxx --uri-prefix my-app --service-name 
 
 ### Root cause
 
-- **`PORT=80` injected by the CLI**: `mw experimental deploy` sets `PORT=80` in the container environment unless `--env PORT=...` is passed. This overrides `ENV PORT=...` from a Dockerfile, while the ingress targets the Dockerfile's `EXPOSE` port. Most common with hand-written Dockerfiles that expose something other than 80
+- **`PORT=80` injected by an old deployment**: the former `mw experimental deploy` command set `PORT=80` in the container environment unless `--env PORT=...` was passed, while the ingress targeted the Dockerfile's `EXPOSE` port. `mw zerodeploy run` sets `PORT` to the ingress port instead, so this only affects deployments made with the old command
 - App listens on unexpected port (not 8080, 3000, 5000, etc.)
 - Port is hardcoded in obscure config file or even source code
 - Framework uses non-standard default port
@@ -122,16 +122,16 @@ Compare the **port the app listens on** with the **port the hostname targets**:
 
 CLI equivalents: `mw container list`, `mw container logs <container-id>`, `mw domain virtualhost list`. Without either, ask the user to check the container's logs and the domain's target in the mStudio web UI.
 
-**If the log shows port 80 but the virtualhost targets another port**, it's the `PORT=80` injection. **If both ports match**, the 502 has a different cause; go back to the [triage table](#triage-502-after-a-successful-deploy).
+**If the log shows port 80 but the virtualhost targets another port**, it's most likely the `PORT=80` injection of an old `mw experimental deploy` deployment. **If the log shows another fixed port**, the app ignores `PORT` (Case B). **If both ports match**, the 502 has a different cause; go back to the [triage table](#triage-502-after-a-successful-deploy).
 
 ### Solution
 
 **Case A: app respects `PORT` (log shows 80, virtualhost shows the exposed port)**
 
-Redeploy with the same names and the exposed port:
+Redeploy with `mw zerodeploy run`, the same names and the exposed port:
 
 ```bash
-mw experimental deploy --project-id p-xxxxxx \
+mw zerodeploy run --project-id p-xxxxxx \
   --uri-prefix my-app --service-name my-app --image-name my-app \
   --env PORT=3000
 ```
