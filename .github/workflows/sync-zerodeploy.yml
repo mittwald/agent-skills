@@ -1,0 +1,94 @@
+name: Sync zerodeploy skill
+
+# Compares the mittwald-zerodeploy skill against the released zerodeploy CLI
+# plugin and zerodeploy GitHub Action, using opencode with the sync-zerodeploy
+# skill (.agents/skills/sync-zerodeploy). Straightforward drift becomes a pull
+# request, judgment calls become issues.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only report drift; do not open pull requests or issues"
+        type: boolean
+        default: false
+  schedule:
+    # Tuesdays at 06:00 UTC.
+    - cron: "0 6 * * 2"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync-zerodeploy:
+    name: Sync zerodeploy skill
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'mittwald/agent-skills' }}
+    timeout-minutes: 60
+    steps:
+      # The machine user token (instead of GITHUB_TOKEN) makes the pull requests
+      # opened by this run trigger the CI workflow.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.MACHINE_USER_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install opencode
+        run: npm install -g opencode-ai
+
+      - name: Configure git identity
+        run: |
+          git config user.name "mittwald-machine[bot]"
+          git config user.email "opensource@mittwald.de"
+
+      - name: Run zerodeploy sync
+        env:
+          MITTWALD_AI_API_KEY: ${{ secrets.MITTWALD_AI_API_KEY }}
+          GH_TOKEN: ${{ secrets.MACHINE_USER_TOKEN }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
+        run: |
+          PROMPT=$(cat <<'PROMPT_EOF'
+          Run the sync-zerodeploy skill (.agents/skills/sync-zerodeploy/SKILL.md)
+          against this repository.
+
+          Compare everything this repository says about `mw zerodeploy run`
+          and `mittwald/zerodeploy-action` with the latest released versions
+          of mittwald/cli-plugin-zerodeploy and mittwald/zerodeploy-action,
+          following the skill's instructions for which upstream files are the
+          source of truth and how to judge whether a difference is worth
+          acting on.
+
+          - Where the skill judges the drift straightforward to fix, fix it on
+            a branch per upstream component, run the three quality gates from
+            AGENTS.md, commit with a conventional commit, push, and open a pull
+            request against master with `gh pr create`.
+          - Where the skill judges the drift needs a human decision, open an
+            issue with `gh issue create`, after checking that no open issue or
+            pull request covers it already.
+          - Record newly accepted drift in the skill's known-drift inventory, in
+            one separate documentation-only pull request at the end of the run.
+
+          This is a non-interactive, unattended run: never stop to ask a
+          clarifying question. If something is genuinely ambiguous, leave it
+          unchanged and either fold it into an issue or note it in your final
+          summary.
+
+          If nothing drifted, don't create any branches, commits, pull
+          requests or issues: just say so.
+          PROMPT_EOF
+          )
+          if [ "$DRY_RUN" = "true" ]; then
+            PROMPT="$PROMPT
+
+          DRY RUN: do not push, and do not open pull requests or issues. Make
+          no commits. Report the drift you found and what you would have done
+          about each item."
+          fi
+          opencode run --print-logs --thinking --auto "$PROMPT"

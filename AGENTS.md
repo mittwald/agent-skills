@@ -43,6 +43,9 @@ Rules of thumb:
   content changes, so the substantive diff stays readable.
 - **External URLs are not checked per-commit** — a weekly workflow
   (`.github/workflows/external-links.yml`) checks them and opens an issue on failure.
+- **The zerodeploy skill is synced with upstream automatically** — a weekly workflow
+  (`.github/workflows/sync-zerodeploy.yml`) runs the repo-internal skill
+  `.agents/skills/sync-zerodeploy/SKILL.md` and opens PRs or issues for drift.
 - Use **conventional commits** (`feat:`, `fix:`, `docs:`, `ci:`, `style:` …). See
   [DEVELOPING.md](DEVELOPING.md) for the full contributor guide.
 
