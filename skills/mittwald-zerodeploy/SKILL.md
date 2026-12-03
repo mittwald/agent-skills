@@ -60,7 +60,7 @@ Trigger this skill when the user wants to:
 1. **Load** `playbooks/03-setup-github-action.md`
    - Create `.github/workflows/zerodeploy.yml`
    - Configure GitHub secrets (`MITTWALD_API_TOKEN`, `MITTWALD_PROJECT_ID`)
-   - Handle runtime secrets via workflow `.env` generation
+   - Handle runtime secrets via the workflow's `env` input or `.env` file
    - Test with manual workflow dispatch
 
 2. **Test automated deployment**

@@ -132,7 +132,7 @@ Navigate to: `Repository → Settings → Secrets and variables → Actions`
 
 ### Step 2: Pass secrets to deployment
 
-**Option A: Create .env file in workflow** (recommended)
+**Option A: Create .env file in workflow**
 
 ```yaml
 - name: Create .env for deployment
@@ -146,7 +146,7 @@ Navigate to: `Repository → Settings → Secrets and variables → Actions`
     } > .env
 
 - name: Deploy with zerodeploy
-  uses: mittwald/zerodeploy-action@v1
+  uses: mittwald/zerodeploy-action@v2
   with:
     mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
     mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
@@ -154,9 +154,30 @@ Navigate to: `Repository → Settings → Secrets and variables → Actions`
 
 The action automatically looks for `.env` at `$GITHUB_WORKSPACE/.env`.
 
-**Option B: Pass via action inputs** (if supported)
+**Option B: Pass via the action's `env` input** (recommended since v2)
 
-Check `mittwald/zerodeploy-action` documentation for environment variable inputs.
+The `env` input takes one variable per line, as `KEY=VALUE` or as a bare `KEY`. A bare `KEY` takes the value from the environment of the calling step, so the secret never ends up in a `.env` file in the workspace:
+
+```yaml
+- name: Deploy with zerodeploy
+  uses: mittwald/zerodeploy-action@v2
+  env:
+    DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    API_KEY: ${{ secrets.API_KEY }}
+    APP_SECRET: ${{ secrets.APP_SECRET }}
+    SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+  with:
+    mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
+    mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
+    env: |
+      APP_ENV=production
+      DATABASE_URL
+      API_KEY
+      APP_SECRET
+      SMTP_PASSWORD
+```
+
+You can combine both mechanisms; if a variable is defined in both `env` and an environment file, the value from the environment file wins.
 
 ### Step 3: Verify secrets are applied
 

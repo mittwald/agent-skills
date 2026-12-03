@@ -97,6 +97,8 @@ mw zerodeploy run \
 
 Add `--env PORT=<port>` only when the app listens on a fixed port that differs from the Dockerfile's first `EXPOSE` port, or from `80` for Railpack builds (see next section).
 
+The domain flags `--uri-prefix`, `--domain` and `--no-domain` are mutually exclusive: `--domain <hostname>` makes the service available at that full hostname instead of the generated `<uri-prefix>.<short-id>.project.space` domain (the hostname must be usable in the project, e.g. a subdomain of a domain the project owns), and `--no-domain` deploys without creating or changing any domain. The image tag defaults to `latest`; `--image-tag <tag>` builds and pushes the image under another tag. The tag alone does not make a separate deployment: with the same `--service-name`, the existing service is updated to the new image. A second, independent deployment of the same directory (e.g. for a feature branch) needs its own names for all three naming flags (e.g. `--service-name my-app-feature --uri-prefix my-app-feature --image-name my-app-feature`); reusing `--uri-prefix` would point the existing hostname at the new service.
+
 ### Port handling
 
 `mw zerodeploy run` decides the ports like this:

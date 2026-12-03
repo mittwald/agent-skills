@@ -250,7 +250,7 @@ mw zerodeploy run \
     } > .env
 
 - name: Deploy with zerodeploy
-  uses: mittwald/zerodeploy-action@v1
+  uses: mittwald/zerodeploy-action@v2
   with:
     mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
     mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}

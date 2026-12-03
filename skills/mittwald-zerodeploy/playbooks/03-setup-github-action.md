@@ -33,7 +33,7 @@ Navigate to: `Repository Settings → Secrets and variables → Actions → New 
 **APP_SECRET, DATABASE_PASSWORD, API_KEYS, etc.**
 
 - Any runtime secrets your application needs
-- Will be passed to the container via `.env` file generation in workflow
+- Will be passed to the container via the workflow's `.env` file or `env` input
 
 ---
 
@@ -68,16 +68,19 @@ jobs:
           } > .env
       
       - name: Deploy with zerodeploy
-        uses: mittwald/zerodeploy-action@v1
+        uses: mittwald/zerodeploy-action@v2
         with:
           mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
           mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
+          service-name: my-app  # The same name the local CLI test used
 ```
 
 **Notes**:
 
+- Set `service-name` to the name from the local CLI test (`02-cli-deploy-local.md`, Step 3). Without it, the action derives the name from the repository name, and if the two differ, the workflow creates a second deployment next to the one you tested locally
 - The `.env` file step is **optional** - only needed if your app requires runtime secrets
 - The action automatically looks for `.env` in `$GITHUB_WORKSPACE/.env`
+- Since v2 the action also accepts an `env` input as an alternative to the `.env` step: one `KEY=VALUE` or bare `KEY` per line, where a bare `KEY` takes the value from the environment of the calling step (see `references/secrets-management.md`)
 - Remove the `push.branches` trigger if you only want manual deploys initially
 
 ---
@@ -152,8 +155,34 @@ Add to the `mittwald/zerodeploy-action` `with:` section:
 with:
   mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
   mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
-  uri-prefix: myapp  # Custom prefix instead of 'webapp'
+  uri-prefix: myapp  # Custom prefix instead of the service name
 ```
+
+### Custom domain
+
+Add to the `mittwald/zerodeploy-action` `with:` section:
+
+```yaml
+with:
+  mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
+  mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
+  domain: app.example.com
+```
+
+`domain` replaces the generated `<uri-prefix>.<project-short-id>.project.space` domain entirely; the hostname must be usable in the project (e.g. a subdomain of a domain the project owns). `uri-prefix`, `domain` and `no-domain` are mutually exclusive - set at most one of them (`no-domain: true` deploys without creating or changing any domain).
+
+### Pinned image tag
+
+Add to the `mittwald/zerodeploy-action` `with:` section:
+
+```yaml
+with:
+  mittwald-api-token: ${{ secrets.MITTWALD_API_TOKEN }}
+  mittwald-project-id: ${{ secrets.MITTWALD_PROJECT_ID }}
+  image-tag: ${{ github.sha }}
+```
+
+The image tag defaults to `latest`; pinning it to the commit makes each deployment traceable to the code that produced it.
 
 ---
 
