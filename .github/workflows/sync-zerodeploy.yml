@@ -56,8 +56,24 @@ jobs:
         with:
           node-version: "24"
 
+      # opencode 2.x is released as binaries on GitHub only; the opencode-ai npm
+      # package is stuck at 1.x. Pinned, because the CLI flags change between
+      # releases.
       - name: Install opencode
-        run: npm install -g opencode-ai
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENCODE_VERSION: v2.4.4
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/opencode"
+          mkdir -p "$dir"
+          cd "$dir"
+          gh release download "$OPENCODE_VERSION" --repo anomalyco/opencode \
+            --pattern opencode-linux-x64.tar.gz --pattern SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          tar -xzf opencode-linux-x64.tar.gz opencode
+          echo "$dir" >> "$GITHUB_PATH"
+          ./opencode --version
 
       - name: Configure git identity
         run: |
