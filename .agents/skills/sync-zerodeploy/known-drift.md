@@ -14,3 +14,5 @@ is maintained.
 | plugin | `--quiet` flag | Output parsing is covered via exit code plus "Completed: Process completed successfully"; the flag is not part of the recommended flow | 2026-12-03 |
 | plugin | `--token` flag | Authentication uses `mw login token`; the flag's own help warns that tokens passed this way may end up in shell history | 2026-12-03 |
 | plugin | 63-character service-name truncation; reserved service name `project-registry` | Edge cases; the command's runtime error messages are self-explanatory | 2026-12-03 |
+| action | `env-file` input | The skill documents the automatic `.env` pickup and the `env` input, which cover the agent's flow; listing arbitrary env files is mostly a monorepo concern that the skill treats as an escalation case | 2026-12-08 |
+| action | `wait-timeout` input | Default (600s) matches the CLI's `--wait-timeout`, which the skill already documents; the skill does not treat a deploy timeout as a failure mode to fix | 2026-12-08 |
