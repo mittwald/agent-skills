@@ -37,7 +37,7 @@ brew install mittwald/cli/mw
 
 ### Install the zerodeploy plugin
 
-Deployments run through the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), which replaces the former `mw experimental deploy` command. Check whether it is installed:
+Deployments run through the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), the successor of the CLI's built-in `mw experimental deploy`, which is still available but will be removed in a future release of the CLI. Check whether it is installed:
 
 ```bash
 mw plugins

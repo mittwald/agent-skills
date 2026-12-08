@@ -143,7 +143,7 @@ Trigger this skill when the user wants to:
 
 ### Deployment Mechanics
 
-- `mw zerodeploy run` (from the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy), replacing the former `mw experimental deploy`) auto-detects Dockerfile **OR** uses Railpack
+- `mw zerodeploy run` (from the [`zerodeploy` CLI plugin](https://github.com/mittwald/cli-plugin-zerodeploy); the CLI's own `mw experimental deploy` is still available but will be removed in favour of the plugin) auto-detects Dockerfile **OR** uses Railpack
 - `mittwald/zerodeploy-action` runs the same deployment logic in GitHub Actions
 - Ingress is **automatically configured**; an existing hostname with the same `--uri-prefix` is reused and retargeted
 - Each service is deployed into a stack of its own, named after `--service-name`; the project registry runs in a separate stack
